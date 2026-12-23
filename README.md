@@ -1,9 +1,8 @@
-# Airline_Passenger_Satisfaction
-The dataset contains an airline passenger satisfaction survey. What factors are highly correlated to a satisfied (or dissatisfied) passenger
-Gender: Gender of the passengers (Female, Male)
-Customer Type: The customer type (Loyal customer, disloyal customer)
+# Airline Passenger Satisfaction
 
+Predicts whether an airline passenger is satisfied from a passenger survey, and shows which factors go with satisfaction. It includes a Streamlit app, a model comparison and two notebooks.
 
+## Data
 
 These are the following features information about the passengers of an airline:
 
@@ -35,6 +34,13 @@ It is necessary to predict which of the two levels of satisfaction with the airl
     Satisfaction
     Neutral or dissatisfied
 
+## The app
+
+`app.py` has two tabs:
+
+- **Predict:** enter a passenger's details and service ratings to get the predicted class and the probability of being satisfied.
+- **About the model:** test scores and the features the model relies on most.
+
 ## Run it
 
 Requires Python 3.12 or newer (tested on 3.13).
@@ -51,6 +57,21 @@ pip install -r requirements-dev.txt
 python evaluate.py
 pytest test_app.py
 ```
+
+## Deploy
+
+On [Streamlit Community Cloud](https://share.streamlit.io), sign in with GitHub, click **Create app**, and choose this repository, branch `main` and file `app.py`. Under **Advanced settings**, pick Python 3.13.
+
+## Files
+
+| File | Purpose |
+| :--- | :--- |
+| `app.py` | Streamlit app |
+| `model.py` | Data loading and model pipeline |
+| `evaluate.py` | Model comparison |
+| `test_app.py` | Smoke test for the app |
+| `airline-passenger-satisfaction-ml-notebook.ipynb` | Model notebook |
+| `airline-passenger-satisfaction-eda-notebook.ipynb` | Exploratory analysis and plots |
 
 ## Results
 
