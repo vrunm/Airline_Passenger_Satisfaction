@@ -55,12 +55,15 @@ To reproduce the model comparison and run the test:
 ```bash
 pip install -r requirements-dev.txt
 python evaluate.py
-pytest test_app.py
+ruff check .
+pytest -q
 ```
+
+GitHub Actions runs the lint and the test on every push.
 
 ## Deploy
 
-On [Streamlit Community Cloud](https://share.streamlit.io), sign in with GitHub, click **Create app**, and choose this repository, branch `main` and file `app.py`. Under **Advanced settings**, pick Python 3.13.
+On [Streamlit Community Cloud](https://share.streamlit.io), sign in with GitHub, click **Create app**, and choose this repository, branch `main` and file `app.py`. Under **Advanced settings**, pick Python 3.12 or newer. Streamlit installs `requirements.txt` and reads the theme from `.streamlit/config.toml`.
 
 ## Files
 
