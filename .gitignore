@@ -2,3 +2,6 @@ __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 .venv/
+.ruff_cache/
+.streamlit/secrets.toml
+.env
