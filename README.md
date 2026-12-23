@@ -1,38 +1,30 @@
 # Airline Passenger Satisfaction
 
-Predicts whether an airline passenger is satisfied from a passenger survey, and shows which factors go with satisfaction. It includes a Streamlit app, a model comparison and two notebooks.
+Predicts whether an airline passenger is satisfied from their survey answers, and shows which factors go with satisfaction.
 
-## Data
+- **Predict:** a Streamlit app that scores one passenger at a time.
+- **Compare:** six classifiers and a baseline, scored on responses they never saw.
+- **Explore:** what satisfied and dissatisfied passengers rate differently.
 
-These are the following features information about the passengers of an airline:
+## Contents
+- [At a glance](#at-a-glance)
+- [The app](#the-app)
+- [Results](#results)
+- [What the data shows](#what-the-data-shows)
+- [Run it](#run-it)
+- [Deploy](#deploy)
+- [Files](#files)
+- [Limits](#limits)
+- [Data](#data)
+- [Plots](#plots)
 
-- `Gender`: male or female
-- `Customer type`: regular or non-regular airline customer
-- `Age`: the actual age of the passenger
-- `Type of travel`: the purpose of the passenger's flight (personal or business travel)
-- `Class`: business, economy, economy plus
-- `Flight distance`:The flight distance of this journey(km)
-- `Inflight wifi service`: satisfaction level with Wi-Fi service on board (0: not rated; 1-5)
-- `Departure/Arrival time convenient`: departure/arrival time satisfaction level (0: not rated; 1-5)
-- `Ease of Online booking`: online booking satisfaction rate (0: not rated; 1-5)
-- `Gate location`: level of satisfaction with the gate location (0: not rated; 1-5)
-- `Food and drink`: food and drink satisfaction level (0: not rated; 1-5)
-- `Online boarding`: satisfaction level with online boarding (0: not rated; 1-5)
-- `Seat comfort`: seat satisfaction level (0: not rated; 1-5)
-- `Inflight entertainment`: satisfaction with inflight entertainment (0: not rated; 1-5)
-- `On-board service`: level of satisfaction with on-board service (0: not rated; 1-5)
-- `Leg room service`: level of satisfaction with leg room service (0: not rated; 1-5)
-- `Baggage handling`: level of satisfaction with baggage handling (0: not rated; 1-5)
-- `Checkin service`: level of satisfaction with checkin service (0: not rated; 1-5)
-- `Inflight service`: level of satisfaction with inflight service (0: not rated; 1-5)
-- `Cleanliness`: level of satisfaction with cleanliness (0: not rated; 1-5)
-- `Departure delay` in minutes
-- `Arrival delay` in minutes
-
-It is necessary to predict which of the two levels of satisfaction with the airline the passenger belongs to:
-
-    Satisfaction
-    Neutral or dissatisfied
+## At a glance
+| | |
+| --- | --- |
+| Stack | Python, Streamlit, pandas, scikit-learn (XGBoost for the comparison only) |
+| Data | Airline passenger satisfaction survey: 103,904 training rows and 25,976 test rows |
+| Model | Histogram gradient boosting: 96.3% test accuracy, 0.995 ROC AUC |
+| Quality | Lint and an app test on every push (GitHub Actions) |
 
 ## The app
 
@@ -40,6 +32,41 @@ It is necessary to predict which of the two levels of satisfaction with the airl
 
 - **Predict:** enter a passenger's details and service ratings to get the predicted class and the probability of being satisfied.
 - **About the model:** test scores and the features the model relies on most.
+
+## Results
+
+Models are trained on `train.csv` (103,904 rows) using all 22 features. `test.csv` (25,976 rows) is used only for scoring. The positive class is **satisfied**.
+
+| Model | CV ROC AUC | Test accuracy | Test F1 | Test ROC AUC |
+| :--- | ---: | ---: | ---: | ---: |
+| Majority class baseline | 0.500 | 56.1% | 0.000 | 0.500 |
+| Logistic regression | 0.927 | 87.2% | 0.851 | 0.926 |
+| K-nearest neighbours | 0.970 | 92.9% | 0.917 | 0.972 |
+| Decision tree | 0.945 | 94.8% | 0.941 | 0.947 |
+| Random forest | 0.994 | 96.3% | 0.958 | 0.994 |
+| XGBoost | 0.995 | 96.4% | 0.958 | 0.995 |
+| **HistGradientBoosting** (used in the app) | 0.995 | 96.3% | 0.958 | 0.995 |
+
+XGBoost and HistGradientBoosting are effectively tied. The app uses HistGradientBoosting because it ships with scikit-learn.
+
+Earlier versions of this README reported about 79% accuracy. The notebook behind those figures used only the 4 categorical features, and scored the same rows it had trained on.
+
+## What the data shows
+
+Share of passengers in `train.csv` who are satisfied:
+
+| Group | Satisfied |
+| :--- | ---: |
+| Business travel / personal travel | 58% / 10% |
+| Business / Eco Plus / Eco class | 69% / 25% / 19% |
+| Female / male | 43% / 44% |
+| Wifi rated 1-3 / 4 / 5 | 25-33% / 60% / 99% |
+| Seat comfort rated 1-3 / 4-5 | 21-22% / 56-65% |
+| Cleanliness rated 1-2 / 3 / 4-5 | 20-21% / 43% / 54-61% |
+
+A wifi rating of 0 (not rated) goes with 99.7% satisfaction, so 0 should not be read as a low score.
+
+The model relies most on type of travel, inflight wifi service and customer type. These are associations in a survey, not proof of cause.
 
 ## Run it
 
@@ -76,40 +103,26 @@ On [Streamlit Community Cloud](https://share.streamlit.io), sign in with GitHub,
 | `airline-passenger-satisfaction-ml-notebook.ipynb` | Model notebook |
 | `airline-passenger-satisfaction-eda-notebook.ipynb` | Exploratory analysis and plots |
 
-## Results
+## Limits
+- The findings are associations in survey answers. They do not show that changing a service would change satisfaction.
+- The model treats a rating of 0 (not rated) as a number below 1.
+- The app trains the model when it starts, so the first load is slower.
+- The exploratory notebook reads `test.csv` as its training data and `train.csv` as its test data, so its plots describe the smaller file. The results and tables above do not.
 
-Models are trained on `train.csv` (103,904 rows) using all 22 features. `test.csv` (25,976 rows) is used only for scoring. The positive class is **satisfied**.
+## Data
+The target is one of two classes: **satisfied**, or **neutral or dissatisfied**.
 
-| Model | CV ROC AUC | Test accuracy | Test F1 | Test ROC AUC |
-| :--- | ---: | ---: | ---: | ---: |
-| Majority class baseline | 0.500 | 56.1% | 0.000 | 0.500 |
-| Logistic regression | 0.927 | 87.2% | 0.851 | 0.926 |
-| K-nearest neighbours | 0.970 | 92.9% | 0.917 | 0.972 |
-| Decision tree | 0.945 | 94.8% | 0.941 | 0.947 |
-| Random forest | 0.994 | 96.3% | 0.958 | 0.994 |
-| XGBoost | 0.995 | 96.4% | 0.958 | 0.995 |
-| **HistGradientBoosting** (used in the app) | 0.995 | 96.3% | 0.958 | 0.995 |
+| Feature | Meaning |
+| :--- | :--- |
+| `Gender` | Female or male |
+| `Customer Type` | Loyal or disloyal customer |
+| `Age` | Age of the passenger |
+| `Type of Travel` | Business or personal |
+| `Class` | Business, Eco Plus or Eco |
+| `Flight Distance` | Distance of the flight |
+| `Departure Delay in Minutes`, `Arrival Delay in Minutes` | Delays |
 
-XGBoost and HistGradientBoosting are effectively tied. The app uses HistGradientBoosting because it ships with scikit-learn.
-
-Earlier versions of this README reported about 79% accuracy. The notebook behind those figures used only the 4 categorical features, and scored the same rows it had trained on.
-
-## What the data shows
-
-Share of passengers in `train.csv` who are satisfied:
-
-| Group | Satisfied |
-| :--- | ---: |
-| Business travel / personal travel | 58% / 10% |
-| Business / Eco Plus / Eco class | 69% / 25% / 19% |
-| Female / male | 43% / 44% |
-| Wifi rated 1-3 / 4 / 5 | 25-33% / 60% / 99% |
-| Seat comfort rated 1-3 / 4-5 | 21-22% / 56-65% |
-| Cleanliness rated 1-2 / 3 / 4-5 | 20-21% / 43% / 54-61% |
-
-A wifi rating of 0 (not rated) goes with 99.7% satisfaction, so 0 should not be read as a low score.
-
-The model relies most on type of travel, inflight wifi service and customer type. These are associations in a survey, not proof of cause.
+Fourteen service ratings are scored 1-5, with 0 for not rated: inflight wifi service, departure/arrival time convenient, ease of online booking, gate location, food and drink, online boarding, seat comfort, inflight entertainment, on-board service, leg room service, baggage handling (1-5 only), check-in service, inflight service and cleanliness.
 
 ## Plots
 
